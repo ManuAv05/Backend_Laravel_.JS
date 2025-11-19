@@ -3,63 +3,65 @@
 namespace App\Http\Controllers;
 
 use App\Models\Grupo;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class GrupoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $grupos = Grupo::with('usuariosPermisos')->paginate(10);
+        return view('grupos.index', compact('grupos'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $usuarios = User::all();
+        return view('grupos.create', compact('usuarios'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'nombre_grupo' => 'required|string|max:100',
+            'descripcion' => 'nullable|string',
+            'imagen_grupo' => 'nullable|string|max:255',
+            'usuario_id' => 'required|exists:users,id|unique:grupos,usuario_id'
+        ]);
+
+        Grupo::create($request->all());
+
+        return redirect()->route('grupos.index')->with('success', 'Grupo creado correctamente');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Grupo $grupo)
     {
-        //
+        return view('grupos.show', compact('grupo'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Grupo $grupo)
     {
-        //
+        $usuarios = User::all();
+        return view('grupos.edit', compact('grupo', 'usuarios'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Grupo $grupo)
     {
-        //
+        $request->validate([
+            'nombre_grupo' => 'required|string|max:100',
+            'descripcion' => 'nullable|string',
+            'imagen_grupo' => 'nullable|string|max:255',
+            'usuario_id' => 'required|exists:users,id|unique:grupos,usuario_id,' . $grupo->id,
+        ]);
+
+        $grupo->update($request->all());
+
+        return redirect()->route('grupos.index')->with('success', 'Grupo actualizado');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Grupo $grupo)
     {
-        //
+        $grupo->delete();
+        return redirect()->route('grupos.index')->with('success', 'Grupo eliminado');
     }
 }

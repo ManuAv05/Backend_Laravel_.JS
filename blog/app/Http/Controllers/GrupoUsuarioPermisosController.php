@@ -3,63 +3,80 @@
 namespace App\Http\Controllers;
 
 use App\Models\GrupoUsuarioPermisos;
+use App\Models\User;
+use App\Models\Grupo;
+use App\Models\Permisos;
 use Illuminate\Http\Request;
 
-class GrupoUsuarioPermisosController extends Controller
+class GrupoUsuarioPermisoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $registros = GrupoUsuarioPermisos::with(['usuario', 'grupo', 'permiso'])->paginate(10);
+        return view('grupo_usuario_permisos.index', compact('registros'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $usuarios = User::all();
+        $grupos = Grupo::all();
+        $permisos = Permisos::all();
+
+        return view('grupo_usuario_permisos.create', compact('usuarios', 'grupos', 'permisos'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'usuario_id' => 'required|exists:users,id',
+            'grupo_id' => 'required|exists:grupos,id',
+            'permiso_id' => 'required|exists:permisos,id'
+        ]);
+
+        GrupoUsuarioPermisos::create($request->all());
+
+        return redirect()->route('grupo_usuario_permisos.index')
+                         ->with('success', 'Registro creado correctamente');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(GrupoUsuarioPermisos $grupoUsuarioPermisos)
+    public function show(GrupoUsuarioPermisos $grupoUsuarioPermiso)
     {
-        //
+        return view('grupo_usuario_permisos.show', compact('grupoUsuarioPermiso'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(GrupoUsuarioPermisos $grupoUsuarioPermisos)
+    public function edit(GrupoUsuarioPermisos $grupoUsuarioPermiso)
     {
-        //
+        $usuarios = User::all();
+        $grupos = Grupo::all();
+        $permisos = Permisos::all();
+
+        return view('grupo_usuario_permisos.edit', compact(
+            'grupoUsuarioPermiso',
+            'usuarios',
+            'grupos',
+            'permisos'
+        ));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, GrupoUsuarioPermisos $grupoUsuarioPermisos)
+    public function update(Request $request, GrupoUsuarioPermisos $grupoUsuarioPermiso)
     {
-        //
+        $request->validate([
+            'usuario_id' => 'required|exists:users,id',
+            'grupo_id' => 'required|exists:grupos,id',
+            'permiso_id' => 'required|exists:permisos,id'
+        ]);
+
+        $grupoUsuarioPermiso->update($request->all());
+
+        return redirect()->route('grupo_usuario_permisos.index')
+                         ->with('success', 'Registro actualizado');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(GrupoUsuarioPermisos $grupoUsuarioPermisos)
+    public function destroy(GrupoUsuarioPermisos $grupoUsuarioPermiso)
     {
-        //
+        $grupoUsuarioPermiso->delete();
+
+        return redirect()->route('grupo_usuario_permisos.index')
+                         ->with('success', 'Registro eliminado');
     }
 }
